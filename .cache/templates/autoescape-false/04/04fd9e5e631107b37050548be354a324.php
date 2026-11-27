@@ -65,7 +65,7 @@ class __TwigTemplate_2b667cf5c90a56cf612e8620dc6662d7 extends Template
   <meta property=\"og:image\" content=\"";
         // line 10
         yield (string) CoreExtension::getAttribute($this->env, $this->source, (isset($context["site"]) || array_key_exists("site", $context) ? $context["site"] : (function () { throw new RuntimeError('Variable "site" does not exist.', 10, $this->source); })()), "baseurl", [], "any", false, false, false, 10);
-        yield "images/Pi7_TrustCarAutoLogo.png\">
+        yield "images/TrustCarAutoLogo.png\">
   <meta property=\"og:type\" content=\"website\">
   <meta property=\"og:url\" content=\"";
         // line 12
@@ -80,7 +80,7 @@ class __TwigTemplate_2b667cf5c90a56cf612e8620dc6662d7 extends Template
   <meta name=\"twitter:image\" content=\"";
         // line 16
         yield (string) CoreExtension::getAttribute($this->env, $this->source, (isset($context["site"]) || array_key_exists("site", $context) ? $context["site"] : (function () { throw new RuntimeError('Variable "site" does not exist.', 16, $this->source); })()), "baseurl", [], "any", false, false, false, 16);
-        yield "images/Pi7_TrustCarAutoLogo.png\">
+        yield "images/TrustCarAutoLogo.png\">
   <title>TrustCar Auto | ";
         // line 17
         yield (string) CoreExtension::getAttribute($this->env, $this->source, (isset($context["page"]) || array_key_exists("page", $context) ? $context["page"] : (function () { throw new RuntimeError('Variable "page" does not exist.', 17, $this->source); })()), "title", [], "any", false, false, false, 17);
