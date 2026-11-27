@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{{ site.language == 'fr' ? '../' : '' }}images/favicon-rust.png">
   <link rel="stylesheet" href="{{ site.language == 'fr' ? '../' : '' }}styles.css">
 </head>
 <body>
@@ -106,9 +107,14 @@
         </div>
         {% set gallery = site.data.vehicles %}
         {% if gallery.cloud_name and gallery.vehicles is not empty %}
-          <div class="gallery">
-            {% for vehicle in gallery.vehicles %}
-              <article class="vehicle-card">
+          {% set reversedVehicles = gallery.vehicles|reverse %}
+          {% set itemsPerPage = 6 %}
+          {% set remainder = reversedVehicles|length % itemsPerPage %}
+          {% set totalPages = (reversedVehicles|length / itemsPerPage)|round(0, 'floor') + (remainder > 0 ? 1 : 0) %}
+          <div class="gallery" data-items-per-page="{{ itemsPerPage }}" data-total-pages="{{ totalPages }}" data-current-page="1">
+            {% for vehicle in reversedVehicles %}
+              {% set pageNum = (loop.index0 / itemsPerPage)|round(0, 'floor') + 1 %}
+              <article class="vehicle-card" data-page="{{ pageNum }}" {% if pageNum != 1 %}style="display:none;"{% endif %}>
                 {% set vehicle_title = site.language == 'fr' ? vehicle.title_fr|default(vehicle.title) : vehicle.title %}
                 {% set vehicle_alt = site.language == 'fr' ? vehicle.alt_fr|default(vehicle_title) : vehicle.alt|default(vehicle_title) %}
                 {% set vehicle_description = site.language == 'fr' ? vehicle.description_fr|default('') : vehicle.description|default('') %}
@@ -119,6 +125,19 @@
               </article>
             {% endfor %}
           </div>
+          {% if totalPages > 1 %}
+            <div class="pagination">
+              <a href="#deliveries" class="pagination-link first-btn" onclick="goToPage(1)">{{ 'First'|trans }}</a>
+              <a href="#deliveries" class="pagination-link prev-btn" onclick="goToPage(currentPageNum - 1)">{{ 'Previous'|trans }}</a>
+              <span class="page-numbers">
+                {% for page_num in range(1, totalPages + 1) %}
+                  <a href="#deliveries" class="pagination-link page-btn" data-page="{{ page_num }}" onclick="goToPage({{ page_num }})">{{ page_num }}</a>
+                {% endfor %}
+              </span>
+              <a href="#deliveries" class="pagination-link next-btn" onclick="goToPage(currentPageNum + 1)">{{ 'Next'|trans }}</a>
+              <a href="#deliveries" class="pagination-link last-btn" onclick="goToPage({{ totalPages }})">{{ 'Last'|trans }}</a>
+            </div>
+          {% endif %}
         {% else %}
           <div class="gallery-empty"><span class="empty-icon" aria-hidden="true">✳</span><div><h3>{{ 'Good journeys are worth sharing.'|trans }}</h3><p>{{ 'Our delivery gallery is coming soon. Check back for vehicles delivered by TrustCar Auto.'|trans }}</p></div></div>
         {% endif %}
@@ -162,6 +181,56 @@
         mobileMenu.querySelector('summary').focus();
       }
     });
+
+    function goToPage(pageNum) {
+      const gallery = document.querySelector('.gallery');
+      if (!gallery) return;
+      
+      const totalPages = parseInt(gallery.dataset.totalPages);
+      
+      if (pageNum < 1 || pageNum > totalPages) return;
+      
+      currentPageNum = pageNum;
+      
+      const cards = Array.from(gallery.querySelectorAll('.vehicle-card'));
+      
+      cards.forEach((card) => {
+        const cardPage = parseInt(card.dataset.page);
+        card.style.display = cardPage === pageNum ? 'block' : 'none';
+      });
+      
+      const pageButtons = document.querySelectorAll('.page-btn');
+      pageButtons.forEach((btn) => {
+        const btnPage = parseInt(btn.dataset.page);
+        if (btnPage === pageNum) {
+          btn.classList.add('pagination-current');
+          btn.classList.remove('pagination-link');
+        } else {
+          btn.classList.remove('pagination-current');
+          btn.classList.add('pagination-link');
+        }
+      });
+      
+      const firstBtn = document.querySelector('.first-btn');
+      const prevBtn = document.querySelector('.prev-btn');
+      const nextBtn = document.querySelector('.next-btn');
+      const lastBtn = document.querySelector('.last-btn');
+      
+      if (firstBtn) firstBtn.style.pointerEvents = pageNum === 1 ? 'none' : 'auto';
+      if (firstBtn) firstBtn.style.opacity = pageNum === 1 ? '0.5' : '1';
+      if (prevBtn) prevBtn.style.pointerEvents = pageNum === 1 ? 'none' : 'auto';
+      if (prevBtn) prevBtn.style.opacity = pageNum === 1 ? '0.5' : '1';
+      if (nextBtn) nextBtn.style.pointerEvents = pageNum === totalPages ? 'none' : 'auto';
+      if (nextBtn) nextBtn.style.opacity = pageNum === totalPages ? '0.5' : '1';
+      if (lastBtn) lastBtn.style.pointerEvents = pageNum === totalPages ? 'none' : 'auto';
+      if (lastBtn) lastBtn.style.opacity = pageNum === totalPages ? '0.5' : '1';
+      
+      gallery.dataset.currentPage = pageNum;
+      
+      window.scrollTo({ top: gallery.offsetTop - 100, behavior: 'smooth' });
+    }
+    
+    let currentPageNum = 1;
   </script>
 </body>
 </html>
